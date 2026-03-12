@@ -22,7 +22,7 @@ const notificationFactory = new NotificationChannelFactory();
 const notificationPublisher = new NotificationPublisher(notificationFactory);
 
 const authService = new AuthService(employeeRepo);
-const employeeService = new EmployeeService(employeeRepo);
+const employeeService = new EmployeeService(employeeRepo, timeRecordRepo);
 const sedeService = new SedeService(sedeRepo);
 const timeRecordService = new TimeRecordService(uow, overtimeCalculator, notificationPublisher);
 const dashboardService = new DashboardService(uow);

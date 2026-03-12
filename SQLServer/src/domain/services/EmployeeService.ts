@@ -1,8 +1,12 @@
 import { IEmployeeRepository } from '../repositories/IEmployeeRepository';
+import { ITimeRecordRepository } from '../repositories/ITimeRecordRepository';
 import { Employee } from '../entities/Employee';
 
 export class EmployeeService {
-  constructor(private repo: IEmployeeRepository) {}
+  constructor(
+    private repo: IEmployeeRepository,
+    private timeRecordRepo: ITimeRecordRepository
+  ) {}
 
   async list(term?: string, sedeId?: string): Promise<Employee[]> {
     if (term || sedeId) {
@@ -20,6 +24,7 @@ export class EmployeeService {
   }
 
   async delete(id: string): Promise<void> {
+    await this.timeRecordRepo.deleteByEmployeeId(id);
     await this.repo.delete(id);
   }
 }

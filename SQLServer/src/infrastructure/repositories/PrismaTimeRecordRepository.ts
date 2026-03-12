@@ -42,4 +42,11 @@ export class PrismaTimeRecordRepository implements ITimeRecordRepository {
       orderBy: { timestamp: 'desc' }
     }) as any;
   }
+
+  async deleteByEmployeeId(employeeId: string): Promise<number> {
+    const result = await prisma.timeRecord.deleteMany({
+      where: { employeeId }
+    });
+    return result.count;
+  }
 }
