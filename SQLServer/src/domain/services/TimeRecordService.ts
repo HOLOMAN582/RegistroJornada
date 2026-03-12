@@ -37,8 +37,12 @@ export class TimeRecordService {
     sedeId?: string;
     recordType: 'entrada' | 'salida';
     coordinates?: string;
-    photoUrl?: string;
+    photoUrl: string;
   }): Promise<TimeRecord> {
+    if (!input.photoUrl) {
+      throw new Error('La foto es obligatoria para registrar la jornada');
+    }
+
     const employee = await this.uow.employees.findByCedula(input.employeeCedula);
     if (!employee) throw new Error('Empleado no encontrado');
 

@@ -30,9 +30,14 @@ export interface Sede {
   isActive: boolean;
 }
 
+export interface AuthResult {
+  success: boolean;
+  error?: string;
+}
+
 export interface AuthContextType {
   user: User | null;
-  login: (cedula: string) => Promise<boolean>;
+  login: (cedula: string) => Promise<AuthResult>;
   logout: () => void;
   isLoading: boolean;
 }

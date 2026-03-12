@@ -1,23 +1,34 @@
 import { Request, Response } from 'express';
 import { TimeRecordService } from '../../domain/services/TimeRecordService';
 
+type UploadedPhoto = {
+  filename: string;
+};
+
 export class TimeRecordController {
   constructor(private service: TimeRecordService) {}
 
   create = async (req: Request, res: Response) => {
     try {
       const { cedula, recordType, coordinates, sedeId } = req.body;
-      const photo = (req as any).file as Express.Multer.File | undefined;
-      const photoUrl = photo ? `/uploads/${photo.filename}` : undefined;
+      const photo = (req as Request & { file?: UploadedPhoto }).file;
+      const normalizedRecordType =
+        recordType === 'entrada' || recordType === 'salida' ? recordType : null;
 
-      if (!cedula || !recordType) {
+      if (!cedula || !normalizedRecordType) {
         return res.status(400).json({ message: 'Cedula y recordType son requeridos' });
       }
+
+      if (!photo) {
+        return res.status(400).json({ message: 'La foto es obligatoria para registrar la jornada' });
+      }
+
+      const photoUrl = `/uploads/${photo.filename}`;
 
       const record = await this.service.createRecord({
         employeeCedula: cedula,
         sedeId,
-        recordType,
+        recordType: normalizedRecordType,
         coordinates,
         photoUrl
       });

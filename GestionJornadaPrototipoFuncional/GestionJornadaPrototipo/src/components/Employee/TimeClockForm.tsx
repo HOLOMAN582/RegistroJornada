@@ -1,17 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Camera, MapPin, LogOut, Image as ImageIcon } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-import api from '../../utils/api';
+import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { Camera, MapPin, LogOut, Image as ImageIcon } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import api from "../../utils/api";
 
 const TimeClockForm: React.FC = () => {
   const { user, logout } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [recordType, setRecordType] = useState<'entrada' | 'salida'>('entrada');
-  const [coordinates, setCoordinates] = useState(''); // se llena con geolocalización
+  const [recordType, setRecordType] = useState<"entrada" | "salida">("entrada");
+  const [coordinates, setCoordinates] = useState(""); // se llena con geolocalización
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [statusType, setStatusType] = useState<'success' | 'error' | null>(null);
+  const [statusType, setStatusType] = useState<"success" | "error" | null>(
+    null,
+  );
 
   // Foto
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -36,11 +38,11 @@ const TimeClockForm: React.FC = () => {
         },
         () => {
           // fallback si el usuario no da permiso
-          setCoordinates('6.2442, -75.5812'); // por ejemplo Medellín
-        }
+          setCoordinates("6.2442, -75.5812"); // por ejemplo Medellín
+        },
       );
     } else {
-      setCoordinates('6.2442, -75.5812');
+      setCoordinates("6.2442, -75.5812");
     }
   }, []);
 
@@ -58,20 +60,20 @@ const TimeClockForm: React.FC = () => {
   }, [photoFile]);
 
   const formatTime = (date: Date): string => {
-    return date.toLocaleTimeString('es-CO', {
+    return date.toLocaleTimeString("es-CO", {
       hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
     });
   };
 
   const formatDate = (date: Date): string => {
-    return date.toLocaleDateString('es-CO', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
+    return date.toLocaleDateString("es-CO", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
     });
   };
 
@@ -84,6 +86,8 @@ const TimeClockForm: React.FC = () => {
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
     if (file) {
+      setStatusMessage(null);
+      setStatusType(null);
       setPhotoFile(file);
     }
   };
@@ -91,33 +95,44 @@ const TimeClockForm: React.FC = () => {
   const handleSubmit = async (): Promise<void> => {
     if (!user) return;
 
+    if (!photoFile) {
+      setStatusMessage("Debes tomar una foto antes de registrar la jornada.");
+      setStatusType("error");
+      return;
+    }
+
     setIsSubmitting(true);
     setStatusMessage(null);
     setStatusType(null);
 
     try {
       const formData = new FormData();
-      formData.append('cedula', user.cedula);
-      formData.append('recordType', recordType);
-      if (coordinates) formData.append('coordinates', coordinates);
-      if (user.sedeId) formData.append('sedeId', user.sedeId);
-      if (photoFile) formData.append('photo', photoFile);
+      formData.append("cedula", user.cedula);
+      formData.append("recordType", recordType);
+      if (coordinates) formData.append("coordinates", coordinates);
+      if (user.sedeId) formData.append("sedeId", user.sedeId);
+      formData.append("photo", photoFile);
 
-      await api.post('/records', formData, {
+      await api.post("/records", formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          "Content-Type": "multipart/form-data",
+        },
       });
 
       setStatusMessage(
-        `${recordType === 'entrada' ? 'Entrada' : 'Salida'} registrada exitosamente`
+        `${recordType === "entrada" ? "Entrada" : "Salida"} registrada exitosamente`,
       );
-      setStatusType('success');
-      setPhotoFile(null); // opcional limpiar foto después
+      setStatusType("success");
+      setPhotoFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     } catch (err) {
       console.error(err);
-      setStatusMessage('No se pudo registrar el turno. Intenta nuevamente.');
-      setStatusType('error');
+      setStatusMessage(
+        "No se pudo registrar la jornada. Verifica que la foto esté cargada e intenta nuevamente.",
+      );
+      setStatusType("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -132,7 +147,7 @@ const TimeClockForm: React.FC = () => {
             <h1 className="text-xl font-bold">LOGO</h1>
           </div>
           <span className="text-lg">
-            {user ? `${user.name} ${user.lastName}` : 'Login Usuario'}
+            {user ? `${user.name} ${user.lastName}` : "Login Usuario"}
           </span>
         </div>
         <motion.button
@@ -180,10 +195,11 @@ const TimeClockForm: React.FC = () => {
           {/* Mensaje de estado */}
           {statusMessage && (
             <div
-              className={`mb-4 text-sm px-3 py-2 rounded ${statusType === 'success'
-                  ? 'bg-green-50 text-green-700 border border-green-200'
-                  : 'bg-red-50 text-red-700 border border-red-200'
-                }`}
+              className={`mb-4 text-sm px-3 py-2 rounded ${
+                statusType === "success"
+                  ? "bg-green-50 text-green-700 border border-green-200"
+                  : "bg-red-50 text-red-700 border border-red-200"
+              }`}
             >
               {statusMessage}
             </div>
@@ -198,7 +214,7 @@ const TimeClockForm: React.FC = () => {
               </label>
               <input
                 type="text"
-                value={user?.cedula || ''}
+                value={user?.cedula || ""}
                 readOnly
                 className="w-full px-4 py-3 bg-indigo-50 border border-indigo-200 rounded-lg text-gray-700 font-medium"
               />
@@ -207,7 +223,7 @@ const TimeClockForm: React.FC = () => {
             {/* Foto */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Foto
+                Foto obligatoria
               </label>
 
               {/* input real oculto que abre cámara/galería */}
@@ -224,16 +240,21 @@ const TimeClockForm: React.FC = () => {
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={handlePhotoButtonClick}
-                className="w-full flex items-center justify-between px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className={`w-full flex items-center justify-between px-4 py-3 border rounded-lg transition-colors ${photoFile ? "border-gray-300 hover:bg-gray-50" : "border-amber-300 bg-amber-50 hover:bg-amber-100"}`}
                 type="button"
               >
                 <span className="text-gray-600 text-sm truncate">
                   {photoFile
                     ? photoFile.name
-                    : 'Tocar para tomar foto o seleccionar imagen'}
+                    : "Tocar para tomar foto o seleccionar imagen"}
                 </span>
                 <Camera className="w-5 h-5 text-gray-400" />
               </motion.button>
+
+              <p className="mt-2 text-xs text-gray-500">
+                No se registrará la entrada ni la salida hasta que tomes una
+                foto.
+              </p>
 
               {photoPreview && (
                 <div className="mt-3 flex items-center space-x-3">
@@ -259,7 +280,7 @@ const TimeClockForm: React.FC = () => {
               </label>
               <div className="flex items-center px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg">
                 <span className="text-gray-700 flex-1 font-mono text-sm">
-                  {coordinates || 'Obteniendo ubicación...'}
+                  {coordinates || "Obteniendo ubicación..."}
                 </span>
                 <MapPin className="w-5 h-5 text-gray-400 ml-2" />
               </div>
@@ -272,10 +293,8 @@ const TimeClockForm: React.FC = () => {
                   <input
                     type="radio"
                     value="entrada"
-                    checked={recordType === 'entrada'}
-                    onChange={(e) =>
-                      setRecordType(e.target.value as 'entrada')
-                    }
+                    checked={recordType === "entrada"}
+                    onChange={(e) => setRecordType(e.target.value as "entrada")}
                     className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500"
                   />
                   <span className="ml-2 text-gray-700 font-medium">
@@ -286,15 +305,11 @@ const TimeClockForm: React.FC = () => {
                   <input
                     type="radio"
                     value="salida"
-                    checked={recordType === 'salida'}
-                    onChange={(e) =>
-                      setRecordType(e.target.value as 'salida')
-                    }
+                    checked={recordType === "salida"}
+                    onChange={(e) => setRecordType(e.target.value as "salida")}
                     className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500"
                   />
-                  <span className="ml-2 text-gray-700 font-medium">
-                    Salida
-                  </span>
+                  <span className="ml-2 text-gray-700 font-medium">Salida</span>
                 </label>
               </div>
             </div>
@@ -304,14 +319,14 @@ const TimeClockForm: React.FC = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleSubmit}
-              disabled={isSubmitting || !user}
+              disabled={isSubmitting || !user || !photoFile}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-6"
             >
               {isSubmitting
-                ? 'Registrando...'
-                : recordType === 'entrada'
-                  ? 'Registrar entrada'
-                  : 'Registrar salida'}
+                ? "Registrando..."
+                : recordType === "entrada"
+                  ? "Registrar entrada"
+                  : "Registrar salida"}
             </motion.button>
           </div>
         </motion.div>

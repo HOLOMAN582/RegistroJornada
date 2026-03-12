@@ -1,26 +1,28 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { User, Loader2 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { User, Loader2 } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 
 const LoginForm: React.FC = () => {
-  const [cedula, setCedula] = useState('');
-  const [error, setError] = useState('');
+  const [cedula, setCedula] = useState("");
+  const [error, setError] = useState("");
   const { login, isLoading } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!cedula.trim()) {
-      setError('Por favor ingresa tu cédula');
+      setError("Por favor ingresa tu cédula");
       return;
     }
 
-    const success = await login(cedula.trim());
-    if (!success) {
-      // Ahora el mensaje asume que la API no encontró / no aceptó la cédula
-      setError('No se encontró un empleado con esta cédula. Verifica la información.');
+    const result = await login(cedula.trim());
+    if (!result.success) {
+      setError(
+        result.error ||
+          "No se encontró un empleado con esta cédula. Verifica la información.",
+      );
     }
   };
 
@@ -53,7 +55,9 @@ const LoginForm: React.FC = () => {
             <div className="bg-indigo-100 rounded-full p-3 w-12 h-12 mx-auto mb-4">
               <User className="w-6 h-6 text-indigo-600" />
             </div>
-            <h3 className="text-gray-800 text-lg font-medium">Iniciar Sesión</h3>
+            <h3 className="text-gray-800 text-lg font-medium">
+              Iniciar Sesión
+            </h3>
             <p className="text-gray-600 text-sm mt-1">
               Ingresa tu cédula para continuar
             </p>
@@ -101,7 +105,7 @@ const LoginForm: React.FC = () => {
                   Iniciando sesión...
                 </>
               ) : (
-                'Iniciar Sesión'
+                "Iniciar Sesión"
               )}
             </motion.button>
           </form>
@@ -110,7 +114,8 @@ const LoginForm: React.FC = () => {
             <p className="text-xs text-blue-700 text-center">
               Ingresa la cédula con la que estás registrado en el sistema.
               <br />
-              Si tienes problemas para iniciar sesión, contacta al administrador.
+              Si tienes problemas para iniciar sesión, contacta al
+              administrador.
             </p>
           </div>
         </motion.div>
