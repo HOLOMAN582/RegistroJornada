@@ -382,6 +382,19 @@ npm run dev
 
 ---
 
+### Arranque rapido (PowerShell)
+
+Ejecuta esto desde la raiz del repo para levantar backend y frontend con un solo comando:
+
+```powershell
+Start-Process powershell -ArgumentList '-NoExit','-Command','cd RegistroJornada\SQLServer; npm run dev'
+Start-Process powershell -ArgumentList '-NoExit','-Command','cd RegistroJornada\GestionJornadaPrototipoFuncional\GestionJornadaPrototipo; npm run dev'
+```
+
+> Si es la primera vez, ejecuta antes los pasos de instalacion de dependencias en cada carpeta.
+
+---
+
 ### Credenciales de prueba
 
 El login es solo por **cédula** (sin contraseña).
