@@ -47,12 +47,12 @@ async function main() {
             sedeId: sedePrincipal.id,
         },
         {
-            cedula: '2000000001',
+            cedula: '0987654321',
             name: 'David',
             lastName: 'Múnera',
             email: 'david@empresa.com',
             phone: '3000000001',
-            isAdmin: false,
+            isAdmin: true,
             sedeId: sedePrincipal.id,
         },
         {
