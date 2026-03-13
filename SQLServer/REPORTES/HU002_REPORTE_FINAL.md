@@ -1,6 +1,6 @@
 # Reporte final HU002 - Registro de entradas y salidas
 
-Fecha: 2026-03-12
+Fecha: 2026-03-13
 Rama: feature/pruebas-equipo
 Proyecto: SQLServer
 
@@ -28,7 +28,25 @@ Incluye mocks con jest.mock() para:
 
 Todos los casos usan comentarios en espanol bajo esquema Arrange - Act - Assert.
 
-### 2) Ajuste de comportamiento HTTP en backend
+### 2) Reglas de negocio endurecidas
+
+Archivos:
+
+- src/domain/services/TimeRecordService.ts
+- src/domain/repositories/ITimeRecordRepository.ts
+- src/infrastructure/repositories/PrismaTimeRecordRepository.ts
+
+Se implementaron dos reglas en backend:
+
+- Validacion real de entrada duplicada: si el ultimo registro del empleado es una entrada activa, se rechaza una nueva entrada con mensaje de negocio.
+- Notificacion al administrador solo para marcaciones fuera de horario.
+
+Ventana fuera de horario aplicada:
+
+- Antes de las 06:00
+- Desde las 20:00 en adelante
+
+### 3) Ajuste de comportamiento HTTP en backend
 
 Archivo: src/api/controllers/TimeRecordController.ts
 
@@ -39,7 +57,7 @@ Se ajusto el codigo de respuesta:
 
 Motivo: alinear el comportamiento real con el criterio de aceptacion de TC-007.
 
-### 3) Infraestructura de testing
+### 4) Infraestructura de testing
 
 Archivos:
 
@@ -71,6 +89,9 @@ Resultado:
 
 - src/api/**tests**/hu002-records.test.ts
 - src/api/controllers/TimeRecordController.ts
+- src/domain/services/TimeRecordService.ts
+- src/domain/repositories/ITimeRecordRepository.ts
+- src/infrastructure/repositories/PrismaTimeRecordRepository.ts
 - package.json
 - package-lock.json
 - jest.config.ts

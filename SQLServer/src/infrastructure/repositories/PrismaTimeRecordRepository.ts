@@ -10,6 +10,13 @@ export class PrismaTimeRecordRepository implements ITimeRecordRepository {
     } }) as any;
   }
 
+  async findLastRecordByEmployee(employeeId: string): Promise<TimeRecord | null> {
+    return prisma.timeRecord.findFirst({
+      where: { employeeId },
+      orderBy: { timestamp: 'desc' }
+    }) as any;
+  }
+
   async findByDateRange(from: Date, to: Date, sedeId?: string, search?: string): Promise<TimeRecord[]> {
     return prisma.timeRecord.findMany({
       where: {

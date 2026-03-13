@@ -25,6 +25,14 @@ function distanceMeters(lat1: number, lon1: number, lat2: number, lon2: number):
   return R * c;
 }
 
+const OUT_OF_SCHEDULE_START_HOUR = 20;
+const OUT_OF_SCHEDULE_END_HOUR = 6;
+
+function isOutOfSchedule(date: Date): boolean {
+  const hour = date.getHours();
+  return hour < OUT_OF_SCHEDULE_END_HOUR || hour >= OUT_OF_SCHEDULE_START_HOUR;
+}
+
 export class TimeRecordService {
   constructor(
     private uow: IUnitOfWork,
@@ -59,6 +67,14 @@ export class TimeRecordService {
     }
 
     const now = new Date();
+
+    if (input.recordType === 'entrada') {
+      const lastRecord = await this.uow.timeRecords.findLastRecordByEmployee(employee.id);
+      if (lastRecord?.recordType === 'entrada') {
+        throw new Error('Ya existe una entrada activa para este empleado');
+      }
+    }
+
     const record: Omit<TimeRecord, 'id'> = {
       employeeId: employee.id,
       sedeId: input.sedeId,
@@ -86,7 +102,9 @@ export class TimeRecordService {
       }
     }
 
-    await this.notificationPublisher.publishRecordCreated(created);
+    if (isOutOfSchedule(now)) {
+      await this.notificationPublisher.publishRecordCreated(created);
+    }
     await this.uow.commit();
 
     return created;

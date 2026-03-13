@@ -98,6 +98,8 @@ describe('HU002 - Registro de entradas y salidas', () => {
 
   it('TC-005: Registro de entrada exitoso', async () => {
     // Arrange: Empleado autenticado, sin entrada activa, foto JPG y GPS válidos.
+    jest.useFakeTimers().setSystemTime(new Date(2026, 2, 12, 10, 0, 0));
+
     prismaMock.timeRecord.create.mockImplementation(async ({ data }: any) => ({
       id: 'tr-entrada-001',
       ...data,
@@ -119,20 +121,35 @@ describe('HU002 - Registro de entradas y salidas', () => {
     expect(respuesta.body.recordType).toBe('entrada');
     expect(respuesta.body.coordinates).toBe('6.2442, -75.5812');
     expect(respuesta.body.photoUrl).toContain('/uploads/');
+    expect(mockPublishRecordCreated).not.toHaveBeenCalled();
     expect(prismaMock.timeRecord.create).toHaveBeenCalledTimes(1);
     expect(prismaMock.timeRecord.create.mock.calls[0][0].data.timestamp).toBeDefined();
   });
 
   it('TC-006: Rechazo de entrada duplicada', async () => {
-    // Arrange: Primera entrada válida y segunda entrada rechazada por entrada activa.
-    let entradaActiva = false;
+    // Arrange: Primera entrada válida y segunda entrada rechazada por validación real de entrada activa.
+    jest.useFakeTimers().setSystemTime(new Date(2026, 2, 12, 10, 15, 0));
+
+    let consultasUltimoRegistro = 0;
+    prismaMock.timeRecord.findFirst.mockImplementation(async ({ where }: any) => {
+      if (where?.employeeId && !where?.recordType) {
+        consultasUltimoRegistro += 1;
+        if (consultasUltimoRegistro === 1) {
+          return null;
+        }
+
+        return {
+          id: 'tr-entrada-activa',
+          employeeId: 'emp-001',
+          recordType: 'entrada',
+          timestamp: new Date(2026, 2, 12, 10, 0, 0),
+        };
+      }
+
+      return null;
+    });
+
     prismaMock.timeRecord.create.mockImplementation(async ({ data }: any) => {
-      if (data.recordType === 'entrada' && entradaActiva) {
-        throw new Error('Ya existe una entrada activa para este empleado');
-      }
-      if (data.recordType === 'entrada') {
-        entradaActiva = true;
-      }
       return { id: `tr-${Date.now()}`, ...data };
     });
 
@@ -162,6 +179,7 @@ describe('HU002 - Registro de entradas y salidas', () => {
     expect(segundaRespuesta.body.message).toBe(
       'Ya existe una entrada activa para este empleado',
     );
+    expect(prismaMock.timeRecord.create).toHaveBeenCalledTimes(1);
   });
 
   it('TC-007: Registro de salida exitoso con cálculo de horas', async () => {
@@ -202,7 +220,7 @@ describe('HU002 - Registro de entradas y salidas', () => {
 
   it('TC-008: Notificación al administrador por marcación fuera de horario', async () => {
     // Arrange: Hora fuera de turno (02:00 a.m.), empleado autenticado y dependencias listas.
-    const horaFueraTurno = new Date('2026-03-12T02:00:00.000Z');
+    const horaFueraTurno = new Date(2026, 2, 12, 2, 0, 0);
     jest.useFakeTimers().setSystemTime(horaFueraTurno);
 
     prismaMock.timeRecord.create.mockImplementation(async ({ data }: any) => ({
