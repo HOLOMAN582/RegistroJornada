@@ -33,7 +33,8 @@ export class TimeRecordController {
         photoUrl
       });
 
-      res.status(201).json(record);
+      const statusCode = normalizedRecordType === 'salida' ? 200 : 201;
+      res.status(statusCode).json(record);
     } catch (err: any) {
       res.status(400).json({ message: err.message || 'Error al crear registro' });
     }
