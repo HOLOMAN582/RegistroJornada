@@ -1,4 +1,4 @@
-# Reporte final HU002 - Registro de entradas y salidas
+﻿# Reporte final HU002 - Registro de entradas y salidas
 
 Fecha: 2026-03-13
 Rama: feature/pruebas-equipo
@@ -12,7 +12,7 @@ Dejar implementada y validada la suite de pruebas HU002 para POST /api/records c
 
 ### 1) Suite HU002 creada
 
-Archivo: src/api/**tests**/hu002-records.test.ts
+Archivo: src/api/__tests__/hu002-records.test.ts
 
 Incluye exactamente 4 casos:
 
@@ -87,7 +87,7 @@ Resultado:
 
 ## Archivos impactados
 
-- src/api/**tests**/hu002-records.test.ts
+- src/api/__tests__/hu002-records.test.ts
 - src/api/controllers/TimeRecordController.ts
 - src/domain/services/TimeRecordService.ts
 - src/domain/repositories/ITimeRecordRepository.ts
@@ -101,3 +101,4 @@ Resultado:
 ## Conclusion
 
 La HU002 queda lista con validacion automatizada en 4 escenarios, en verde, y con comportamiento HTTP de salida ajustado al criterio esperado.
+
