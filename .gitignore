@@ -18,3 +18,25 @@ pnpm-debug.log*
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# IDEs / editores
+.vscode/
+.idea/
+.vs/
+
+# Artifacts
+coverage/
+dist/
+build/
+
+# OS generated files
+*.log
+
+# Local envs and secrets
+.env.local
+.env.*.local
+
+# Project-specific
+SQLServer/test-results/
+uploads/
+
