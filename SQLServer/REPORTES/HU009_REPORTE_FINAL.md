@@ -78,10 +78,5 @@ Salida resumida registrada en `SQLServer/test-results/jest-output.txt`:
 
 - Las pruebas fueron dise├▒adas como tests de integraci├│n ligera: usan `supertest` contra las rutas (no arrancan servidor en puerto), y mockean la dependencia de datos (Prisma) para garantizar determinismo.
 
-## Conclusion
 
-HU009 queda implementada y validada con pruebas automatizadas (TC-017..TC-020) en verde. El workflow CI fue a├▒adido para ejecutar las pruebas en GitHub Actions y subir la salida como artefacto.
 
-Si deseas que adapte la historia para generar XLSX en lugar de CSV o que agregue validaciones adicionales (por ejemplo comprobaci├│n de formatos de fecha en CSV o compatibilidad con filtros por `sedeId`), ind├¡camelo y lo implemento.
-
-*** Fin del reporte HU009
